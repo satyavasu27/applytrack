@@ -39,6 +39,7 @@ const filtered = applications.filter(function (app) {
 });
   filtered.forEach(function (app) {
     const card = document.createElement("div");
+    card.className="card";
     card.textContent = app.company + " — " + app.role + " ";
 
     const statusSelect = document.createElement("select");
