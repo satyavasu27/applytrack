@@ -16,11 +16,40 @@ function saveApplications() {
   localStorage.setItem("applications", JSON.stringify(applications));
 }
 
+function renderCounts() {
+  const total = applications.length;
+  const interviews = applications.filter(function (app) {
+    return app.status === "Interview";
+  }).length;
+  const offers = applications.filter(function (app) {
+    return app.status === "Offer";
+  }).length;
+
+  document.querySelector("#counts").textContent =
+    "Total: " + total + " | Interviews: " + interviews + " | Offers: " + offers;
+}
+
 function renderApplications() {
+  renderCounts();
   list.innerHTML = "";
   applications.forEach(function (app, index) {
     const card = document.createElement("div");
-    card.textContent = app.company + " — " + app.role + " (" + app.status + ") ";
+    card.textContent = app.company + " — " + app.role + " ";
+
+    const statusSelect = document.createElement("select");
+    ["Applied", "Assessment", "Interview", "Offer", "Rejected"].forEach(function (status) {
+      const option = document.createElement("option");
+      option.value = status;
+      option.textContent = status;
+      statusSelect.appendChild(option);
+    });
+    statusSelect.value = app.status;
+    statusSelect.addEventListener("change", function () {
+      app.status = statusSelect.value;
+      saveApplications();
+      renderApplications();
+    });
+    card.appendChild(statusSelect);
 
     const deleteBtn = document.createElement("button");
     deleteBtn.textContent = "Delete";
@@ -29,8 +58,8 @@ function renderApplications() {
       saveApplications();
       renderApplications();
     });
-
     card.appendChild(deleteBtn);
+
     list.appendChild(card);
   });
 }
