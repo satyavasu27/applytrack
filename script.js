@@ -32,7 +32,12 @@ function renderCounts() {
 function renderApplications() {
   renderCounts();
   list.innerHTML = "";
-  applications.forEach(function (app, index) {
+  const searchText = document.querySelector("#search").value.toLowerCase();
+const filtered = applications.filter(function (app) {
+  return app.company.toLowerCase().includes(searchText) ||
+         app.role.toLowerCase().includes(searchText);
+});
+  filtered.forEach(function (app) {
     const card = document.createElement("div");
     card.textContent = app.company + " — " + app.role + " ";
 
@@ -54,7 +59,7 @@ function renderApplications() {
     const deleteBtn = document.createElement("button");
     deleteBtn.textContent = "Delete";
     deleteBtn.addEventListener("click", function () {
-      applications.splice(index, 1);
+      applications.splice(applications.indexOf(app),1);
       saveApplications();
       renderApplications();
     });
@@ -78,4 +83,7 @@ form.addEventListener("submit", function (event) {
   saveApplications();
   renderApplications();
   form.reset();
+});
+document.querySelector("#search").addEventListener("input", function () {
+  renderApplications();
 });
